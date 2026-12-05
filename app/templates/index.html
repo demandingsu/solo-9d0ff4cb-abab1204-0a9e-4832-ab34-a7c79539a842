@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}排练列表 · 双人舞对拍排练台{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>两位舞者，一条拍</h1>
+  <p class="muted">录入两条地贴路线与各自可停留的步号，系统求出<strong>拍数最少</strong>的走法：逐拍标注两人的位置与走/停，自动排除同拍落位与对穿交换；排练中漏拍可登记实际步号，按进度续排。</p>
+</section>
+
+<div class="grid-2">
+  <section class="card" id="new">
+    <h2>新建排练</h2>
+    <form id="create-form" autocomplete="off">
+      <label class="field">
+        <span class="label">排练名称 <em>（可留空）</em></span>
+        <input type="text" name="name" maxlength="80" placeholder="例如：第三幕双人段">
+      </label>
+
+      <div class="form-row">
+        <label class="field grow">
+          <span class="label"><span class="dot dot-a"></span>A 舞者路线坐标串</span>
+          <textarea name="route_a" rows="3" required
+            placeholder="A1 A2 A3 B3 C3&#10;或 (0,1),(1,1),(2,1)"></textarea>
+        </label>
+        <label class="field grow">
+          <span class="label"><span class="dot dot-b"></span>B 舞者路线坐标串</span>
+          <textarea name="route_b" rows="3" required
+            placeholder="C3 B3 A3 A2 A1&#10;或 (1,2),(1,1),(1,0)"></textarea>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label class="field grow">
+          <span class="label"><span class="dot dot-a"></span>A 可停留的步 <em>（1 起编，逗号分隔；留空=不可等拍，末位自动留驻）</em></span>
+          <input type="text" name="stays_a" placeholder="例如：2,4">
+        </label>
+        <label class="field grow">
+          <span class="label"><span class="dot dot-b"></span>B 可停留的步</span>
+          <input type="text" name="stays_b" placeholder="例如：1,3">
+        </label>
+      </div>
+
+      <div class="hint-box">
+        <p><strong>坐标写法：</strong>支持 <code>A1</code>（列字母+行号，A1=(0,0)）、<code>(x,y)</code>、<code>x,y</code>；
+        坐标间用空格、逗号、顿号分隔均可。相邻两块地贴必须<strong>横竖相邻</strong>（曼哈顿距离 1）。
+        “步”按路线中地贴顺序从 <strong>1</strong> 编号。</p>
+        <div class="example-row">
+          <button type="button" class="btn btn-ghost btn-sm" data-example="junction">填入示例：交汇让行（3 拍）</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-example="trap">填入示例：对穿死锁续排</button>
+        </div>
+      </div>
+
+      <div id="create-error" class="alert alert-error" hidden></div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="create-submit">求解最少拍走法</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>已有排练 <span class="count">{{ sessions|length }}</span></h2>
+    {% if sessions %}
+    <div class="session-list">
+      {% for s in sessions %}
+      <a class="session-item" href="{{ url_for('web.page_session', session_id=s.id) }}">
+        <div class="session-main">
+          <div class="session-name">{{ s.name }}</div>
+          <div class="session-meta">
+            #{{ s.id }} · 创建于 {{ s.created_at }}
+            {% if s.reg_count %} · 实走登记 {{ s.reg_count }} 次{% endif %}
+          </div>
+          <div class="session-meta">
+            A {{ s.route_a_raw[:28] }}{% if s.route_a_raw|length > 28 %}…{% endif %}
+            <br>B {{ s.route_b_raw[:28] }}{% if s.route_b_raw|length > 28 %}…{% endif %}
+          </div>
+        </div>
+        <div class="session-side">
+          {% if s.status == 'withdrawn' %}
+            <span class="badge badge-withdrawn">原排法已撤下</span>
+          {% elif s.status == 'infeasible' %}
+            <span class="badge badge-failed">原排法无解</span>
+          {% elif s.active_plan_id %}
+            <span class="badge badge-active">进行中 · {{ s.active_beats }} 拍</span>
+          {% else %}
+            <span class="badge badge-muted">待排</span>
+          {% endif %}
+          {% if s.current_a_step and s.current_b_step %}
+            <div class="session-reg">实走 A{{ s.current_a_step }} / B{{ s.current_b_step }}</div>
+          {% endif %}
+          <span class="link-arrow">打开 →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <p>还没有排练记录。</p>
+      <p class="muted">在左侧录入两条路线，点击“求解”即可生成第一份逐拍走法。</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

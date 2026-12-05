@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}页面不存在 · 双人舞对拍排练台{% endblock %}
+{% block content %}
+<section class="card center-card">
+  <h1>404</h1>
+  <p class="muted">排练或页面不存在，可能已被删除。</p>
+  <a class="btn btn-primary" href="{{ url_for('web.page_index') }}">返回排练列表</a>
+</section>
+{% endblock %}

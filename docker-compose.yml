@@ -1,0 +1,18 @@
+services:
+  dance-duet:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dance-duet:latest
+    container_name: dance-duet
+    ports:
+      - "8000:8000"
+    environment:
+      # SQLite 数据库放在命名卷中，容器重建后实走登记与排法仍保留
+      DANCE_DB: /data/dance.db
+    volumes:
+      - dance-data:/data
+    restart: unless-stopped
+
+volumes:
+  dance-data:

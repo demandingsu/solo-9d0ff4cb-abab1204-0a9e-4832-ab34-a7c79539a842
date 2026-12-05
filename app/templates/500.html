@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}服务器错误 · 双人舞对拍排练台{% endblock %}
+{% block content %}
+<section class="card center-card">
+  <h1>500</h1>
+  <p class="muted">服务器内部错误，请查看容器日志；已登记的数据不会因本次错误丢失。</p>
+  <a class="btn btn-primary" href="{{ url_for('web.page_index') }}">返回排练列表</a>
+</section>
+{% endblock %}

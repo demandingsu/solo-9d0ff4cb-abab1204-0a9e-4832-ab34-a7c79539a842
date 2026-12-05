@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ session.name }} · 双人舞对拍排练台{% endblock %}
+
+{% block content %}
+<div class="detail-head">
+  <a class="back-link" href="{{ url_for('web.page_index') }}">← 排练列表</a>
+  <div class="detail-title-row">
+    <h1 id="session-title">{{ session.name }}</h1>
+    <span id="status-badge" class="badge"></span>
+  </div>
+  <div class="muted small" id="session-meta">
+    排练 #{{ session.id }} · 创建于 {{ session.created_at }}
+  </div>
+</div>
+
+<div id="banner-slot"></div>
+
+<section class="card" id="config-card">
+  <h2>路线与停留设置</h2>
+  <div id="config-view"></div>
+</section>
+
+<section class="card" id="plan-card">
+  <div class="plan-head">
+    <h2 id="plan-title">排法</h2>
+    <div id="plan-summary" class="plan-summary"></div>
+  </div>
+  <div id="plan-messages"></div>
+
+  <div class="viz-wrap">
+    <div id="svg-view" class="svg-view"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="transport" id="transport" hidden>
+    <button type="button" class="btn btn-ghost btn-sm" id="beat-prev">◀ 上一拍</button>
+    <button type="button" class="btn btn-primary btn-sm" id="beat-play">▶ 播放</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="beat-next">下一拍 ▶</button>
+    <input type="range" id="beat-range" min="0" max="0" value="0" step="1" class="beat-range">
+    <span class="beat-readout" id="beat-readout">第 0 拍 / 共 0 拍</span>
+    <label class="sound-toggle"><input type="checkbox" id="sound-on"> 节拍音</label>
+  </div>
+
+  <div class="table-wrap">
+    <table class="beat-table" id="beat-table">
+      <thead>
+        <tr>
+          <th rowspan="2">拍</th>
+          <th colspan="3" class="th-a">A 舞者（蓝）</th>
+          <th colspan="3" class="th-b">B 舞者（红）</th>
+          <th rowspan="2">冲突校验</th>
+        </tr>
+        <tr>
+          <th class="th-a">步</th><th class="th-a">位置</th><th class="th-a">走停</th>
+          <th class="th-b">步</th><th class="th-b">位置</th><th class="th-b">走停</th>
+        </tr>
+      </thead>
+      <tbody id="beat-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card" id="register-card">
+    <h2>登记实走进度 <span class="sub">发现漏拍 / 偏差时使用</span></h2>
+    <p class="muted">老师登记两位舞者<strong>实际各走到第几块地贴（步号从 1 起）</strong>，系统立即从该进度重排最少拍走法；实走记录存入 SQLite，永久保留。</p>
+    <form id="register-form" autocomplete="off">
+      <div class="form-row">
+        <label class="field grow">
+          <span class="label"><span class="dot dot-a"></span>A 实际走到第几步</span>
+          <input type="number" name="a_step" id="reg-a" min="1" step="1" required placeholder="步号">
+        </label>
+        <label class="field grow">
+          <span class="label"><span class="dot dot-b"></span>B 实际走到第几步</span>
+          <input type="number" name="b_step" id="reg-b" min="1" step="1" required placeholder="步号">
+        </label>
+      </div>
+      <div id="step-hints" class="step-hints"></div>
+      <label class="field">
+        <span class="label">备注 <em>（可选）</em></span>
+        <input type="text" name="note" maxlength="200" placeholder="例如：A 漏了第 2 拍，B 提前到位">
+      </label>
+      <div id="register-error" class="alert alert-error" hidden></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="register-submit">登记并续排</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" id="history-card">
+    <h2>实走登记与排法记录</h2>
+    <div id="history-view"></div>
+    <div class="danger-zone">
+      <button type="button" class="btn btn-danger btn-sm" id="delete-session">删除此排练</button>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script id="session-data" type="application/json">{{ detail|tojson }}</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

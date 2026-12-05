@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}双人舞对拍排练台{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ url_for('web.page_index') }}">
+        <span class="brand-mark">舞</span>
+        <span>双人舞对拍排练台</span>
+      </a>
+      <nav class="topnav">
+        <a href="{{ url_for('web.page_index') }}">排练列表</a>
+        <a href="{{ url_for('web.page_index') }}#new">新建排练</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      Flask + SQLite · 最少拍 BFS 排法 · 同拍不重位、禁止对穿
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
